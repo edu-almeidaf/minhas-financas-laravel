@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class TransactionController extends Controller
@@ -36,7 +37,15 @@ class TransactionController extends Controller
         /** @var User $user */
         $user = auth()->user();
 
-        $user->transactions()->create($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file')) {
+            $hash = $request->file('file')->hashName();
+            $request->file('file')->storeAs('receipts', $hash, 'public');
+            $data['file'] = $hash;
+        }
+
+        $user->transactions()->create($data);
 
         return redirect()->route('transactions.index')->with('success', 'Transação criada com sucesso.');
     }
@@ -54,7 +63,21 @@ class TransactionController extends Controller
     {
         $this->authorize('update', $transaction);
 
-        $transaction->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file')) {
+            if ($transaction->file) {
+                Storage::disk('public')->delete('receipts/'.$transaction->file);
+            }
+
+            $hash = $request->file('file')->hashName();
+            $request->file('file')->storeAs('receipts', $hash, 'public');
+            $data['file'] = $hash;
+        } else {
+            unset($data['file']);
+        }
+
+        $transaction->update($data);
 
         return redirect()->route('transactions.index')->with('success', 'Transação atualizada com sucesso.');
     }

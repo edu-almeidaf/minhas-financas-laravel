@@ -27,6 +27,7 @@
                 <th class="text-left px-6 py-3 font-semibold text-gray-500 uppercase tracking-wider text-xs">Tipo</th>
                 <th class="text-right px-6 py-3 font-semibold text-gray-500 uppercase tracking-wider text-xs">Valor</th>
                 <th class="px-6 py-3"></th>
+                <th class="px-6 py-3"></th>
             </tr>
         </thead>
         <tbody class="divide-y divide-gray-50">
@@ -56,6 +57,17 @@
                         {{ $transaction->type->value === 'income' ? 'text-green-600' : 'text-red-500' }}">
                         R$ {{ number_format($transaction->amount, 2, ',', '.') }}
                     </td>
+                    <td class="px-6 py-4 text-center">
+                        @if ($transaction->file)
+                            <a href="{{ asset('storage/receipts/' . $transaction->file) }}" target="_blank"
+                               title="Ver comprovante"
+                               class="inline-flex text-gray-400 hover:text-indigo-600 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                                </svg>
+                            </a>
+                        @endif
+                    </td>
                     <td class="px-6 py-4 text-right whitespace-nowrap">
                         @can('update', $transaction)
                             <a href="{{ route('transactions.edit', $transaction) }}"
@@ -78,7 +90,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="px-6 py-12 text-center text-gray-400 text-sm">
+                    <td colspan="7" class="px-6 py-12 text-center text-gray-400 text-sm">
                         Nenhuma transação registrada ainda.
                         <a href="{{ route('transactions.create') }}" class="text-indigo-600 hover:underline ml-1">Adicionar a primeira</a>.
                     </td>

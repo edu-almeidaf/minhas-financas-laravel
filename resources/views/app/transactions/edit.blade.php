@@ -17,7 +17,7 @@
 </div>
 
 <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-8 max-w-2xl">
-    <form method="POST" action="{{ route('transactions.update', $transaction) }}">
+    <form method="POST" action="{{ route('transactions.update', $transaction) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -88,6 +88,30 @@
                        value="{{ old('date', $transaction->date->format('Y-m-d')) }}"
                        class="w-full px-4 py-3 rounded-lg border @error('date') border-red-400 bg-red-50 @else border-gray-300 @enderror text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
                 @error('date')
+                    <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Comprovante --}}
+            <div class="md:col-span-2">
+                <label for="file" class="block text-sm font-medium text-gray-700 mb-2">
+                    Comprovante <span class="text-gray-400 font-normal">(opcional — JPG, PNG ou PDF, máx. 2 MB)</span>
+                </label>
+                @if ($transaction->file)
+                    <div class="mb-3 flex items-center gap-3 px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                        </svg>
+                        <a href="{{ asset('storage/receipts/' . $transaction->file) }}" target="_blank"
+                           class="text-indigo-600 hover:underline truncate">
+                            Comprovante atual
+                        </a>
+                        <span class="text-gray-400 text-xs">(envie um novo para substituir)</span>
+                    </div>
+                @endif
+                <input type="file" id="file" name="file" accept=".jpg,.jpeg,.png,.pdf"
+                       class="w-full px-4 py-3 rounded-lg border @error('file') border-red-400 bg-red-50 @else border-gray-300 @enderror text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                @error('file')
                     <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>

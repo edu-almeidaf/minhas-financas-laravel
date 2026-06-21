@@ -20,6 +20,7 @@ class Transaction extends Model
         'amount',
         'date',
         'type',
+        'file',
     ];
 
     protected function casts(): array

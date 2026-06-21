@@ -25,6 +25,7 @@ class StoreTransactionRequest extends FormRequest
                 'integer',
                 Rule::exists('categories', 'id'),
             ],
+            'file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
         ];
     }
 
@@ -36,6 +37,7 @@ class StoreTransactionRequest extends FormRequest
             'date' => 'data',
             'type' => 'tipo',
             'category_id' => 'categoria',
+            'file' => 'comprovante',
         ];
     }
 }
