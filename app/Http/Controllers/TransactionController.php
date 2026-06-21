@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -15,7 +16,7 @@ class TransactionController extends Controller
     public function index(): View
     {
         /** @var User $user */
-        $user = auth()->user();
+        $user = Auth::user();
 
         $transactions = $user->transactions()
             ->with('category')
@@ -35,7 +36,7 @@ class TransactionController extends Controller
     public function store(StoreTransactionRequest $request): RedirectResponse
     {
         /** @var User $user */
-        $user = auth()->user();
+        $user = Auth::user();
 
         $data = $request->validated();
 

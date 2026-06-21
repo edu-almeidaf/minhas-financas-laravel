@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CategoryType;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -11,7 +12,7 @@ class DashboardController extends Controller
     public function __invoke(): View
     {
         /** @var User $user */
-        $user = auth()->user();
+        $user = Auth::user();
 
         $incomeThisMonth = $user->transactions()
             ->where('type', CategoryType::Income)
