@@ -57,19 +57,23 @@
                         R$ {{ number_format($transaction->amount, 2, ',', '.') }}
                     </td>
                     <td class="px-6 py-4 text-right whitespace-nowrap">
-                        <a href="{{ route('transactions.edit', $transaction) }}"
-                           class="text-indigo-600 hover:text-indigo-800 text-xs font-medium cursor-pointer transition-colors mr-3">
-                            Editar
-                        </a>
-                        <form method="POST" action="{{ route('transactions.destroy', $transaction) }}" class="inline">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                    onclick="return confirm('Excluir esta transação?')"
-                                    class="text-red-500 hover:text-red-700 text-xs font-medium cursor-pointer transition-colors">
-                                Excluir
-                            </button>
-                        </form>
+                        @can('update', $transaction)
+                            <a href="{{ route('transactions.edit', $transaction) }}"
+                               class="text-indigo-600 hover:text-indigo-800 text-xs font-medium cursor-pointer transition-colors mr-3">
+                                Editar
+                            </a>
+                        @endcan
+                        @can('delete', $transaction)
+                            <form method="POST" action="{{ route('transactions.destroy', $transaction) }}" class="inline">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                        onclick="return confirm('Excluir esta transação?')"
+                                        class="text-red-500 hover:text-red-700 text-xs font-medium cursor-pointer transition-colors">
+                                    Excluir
+                                </button>
+                            </form>
+                        @endcan
                     </td>
                 </tr>
             @empty

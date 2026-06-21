@@ -43,6 +43,8 @@ class TransactionController extends Controller
 
     public function edit(Transaction $transaction): View
     {
+        $this->authorize('update', $transaction);
+
         $categories = Category::orderBy('name')->get();
 
         return view('app.transactions.edit', compact('transaction', 'categories'));
@@ -50,6 +52,8 @@ class TransactionController extends Controller
 
     public function update(StoreTransactionRequest $request, Transaction $transaction): RedirectResponse
     {
+        $this->authorize('update', $transaction);
+
         $transaction->update($request->validated());
 
         return redirect()->route('transactions.index')->with('success', 'Transação atualizada com sucesso.');
@@ -57,7 +61,10 @@ class TransactionController extends Controller
 
     public function destroy(Transaction $transaction): RedirectResponse
     {
-        // Autorização via Policy na Task 5.2
-        return redirect()->route('transactions.index');
+        $this->authorize('delete', $transaction);
+
+        $transaction->delete();
+
+        return redirect()->route('transactions.index')->with('success', 'Transação excluída com sucesso.');
     }
 }
