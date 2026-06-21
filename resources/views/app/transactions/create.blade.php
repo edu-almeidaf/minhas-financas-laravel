@@ -25,7 +25,7 @@
             {{-- Tipo --}}
             <div>
                 <label for="type" class="block text-sm font-medium text-gray-700 mb-2">Tipo</label>
-                <select id="type" name="type" required
+                <select id="type" name="type"
                         class="w-full px-4 py-3 rounded-lg border @error('type') border-red-400 bg-red-50 @else border-gray-300 @enderror text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
                     <option value="">Selecione...</option>
                     <option value="income" {{ old('type') === 'income' ? 'selected' : '' }}>Entrada</option>
@@ -39,12 +39,14 @@
             {{-- Categoria --}}
             <div>
                 <label for="category_id" class="block text-sm font-medium text-gray-700 mb-2">Categoria</label>
-                <select id="category_id" name="category_id" required
-                        class="w-full px-4 py-3 rounded-lg border @error('category_id') border-red-400 bg-red-50 @else border-gray-300 @enderror text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
-                    <option value="">Selecione...</option>
+                <select id="category_id" name="category_id" disabled
+                        class="w-full px-4 py-3 rounded-lg border @error('category_id') border-red-400 bg-red-50 @else border-gray-300 @enderror text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    <option value="">Selecione o tipo primeiro...</option>
                     @forelse ($categories as $category)
-                        <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
-                            {{ $category->name }} ({{ $category->type->label() }})
+                        <option value="{{ $category->id }}"
+                                data-type="{{ $category->type->value }}"
+                                {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                            {{ $category->name }}
                         </option>
                     @empty
                         <option disabled>Nenhuma categoria cadastrada</option>
@@ -60,7 +62,6 @@
                 <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Descrição</label>
                 <input type="text" id="description" name="description"
                        value="{{ old('description') }}"
-                       required
                        class="w-full px-4 py-3 rounded-lg border @error('description') border-red-400 bg-red-50 @else border-gray-300 @enderror text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
                        placeholder="Ex: Supermercado, Salário de julho...">
                 @error('description')
@@ -73,7 +74,7 @@
                 <label for="amount" class="block text-sm font-medium text-gray-700 mb-2">Valor (R$)</label>
                 <input type="number" id="amount" name="amount"
                        value="{{ old('amount') }}"
-                       min="0.01" step="0.01" required
+                       step="0.01"
                        class="w-full px-4 py-3 rounded-lg border @error('amount') border-red-400 bg-red-50 @else border-gray-300 @enderror text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
                        placeholder="0,00">
                 @error('amount')
@@ -86,7 +87,6 @@
                 <label for="date" class="block text-sm font-medium text-gray-700 mb-2">Data</label>
                 <input type="date" id="date" name="date"
                        value="{{ old('date', now()->format('Y-m-d')) }}"
-                       required
                        class="w-full px-4 py-3 rounded-lg border @error('date') border-red-400 bg-red-50 @else border-gray-300 @enderror text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
                 @error('date')
                     <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
@@ -108,3 +108,42 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const typeSelect     = document.getElementById('type');
+        const categorySelect = document.getElementById('category_id');
+        const allOptions     = Array.from(categorySelect.querySelectorAll('option[data-type]'));
+        const placeholder    = categorySelect.querySelector('option:not([data-type])');
+
+        function filterCategories(type) {
+            allOptions.forEach(opt => opt.remove());
+
+            if (!type) {
+                categorySelect.disabled = true;
+                placeholder.textContent = 'Selecione o tipo primeiro...';
+                categorySelect.value = '';
+                return;
+            }
+
+            categorySelect.disabled = false;
+            placeholder.textContent = 'Selecione...';
+
+            allOptions
+                .filter(opt => opt.dataset.type === type)
+                .forEach(opt => categorySelect.appendChild(opt));
+
+            if (!categorySelect.value) {
+                categorySelect.value = '';
+            }
+        }
+
+        typeSelect.addEventListener('change', function () {
+            filterCategories(this.value);
+        });
+
+        filterCategories(typeSelect.value);
+    })();
+</script>
+@endpush

@@ -2,18 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreTransactionRequest;
 use App\Models\Category;
 use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TransactionController extends Controller
 {
     public function index(): View
     {
-        $transactions = auth()->user()
-            ->transactions()
+        /** @var User $user */
+        $user = auth()->user();
+
+        $transactions = $user->transactions()
             ->with('category')
             ->latest('date')
             ->paginate(15);
@@ -28,10 +31,14 @@ class TransactionController extends Controller
         return view('app.transactions.create', compact('categories'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreTransactionRequest $request): RedirectResponse
     {
-        // Validação isolada na Task 4.2 via StoreTransactionRequest
-        return redirect()->route('transactions.index');
+        /** @var User $user */
+        $user = auth()->user();
+
+        $user->transactions()->create($request->validated());
+
+        return redirect()->route('transactions.index')->with('success', 'Transação criada com sucesso.');
     }
 
     public function edit(Transaction $transaction): View
@@ -41,10 +48,11 @@ class TransactionController extends Controller
         return view('app.transactions.edit', compact('transaction', 'categories'));
     }
 
-    public function update(Request $request, Transaction $transaction): RedirectResponse
+    public function update(StoreTransactionRequest $request, Transaction $transaction): RedirectResponse
     {
-        // Validação isolada na Task 4.2 via StoreTransactionRequest
-        return redirect()->route('transactions.index');
+        $transaction->update($request->validated());
+
+        return redirect()->route('transactions.index')->with('success', 'Transação atualizada com sucesso.');
     }
 
     public function destroy(Transaction $transaction): RedirectResponse
