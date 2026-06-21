@@ -99,7 +99,7 @@
 
     {{-- Footer --}}
     <footer class="bg-gray-100 text-center py-6 text-sm text-gray-400">
-        &copy; {{ date('Y') }} {{ config('app.name') }}. Projeto de PDI.
+        &copy; {{ date('Y') }} {{ config('app.name') }}.
     </footer>
 </div>
 @endsection
