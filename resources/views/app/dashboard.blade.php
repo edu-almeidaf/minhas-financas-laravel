@@ -12,19 +12,21 @@
     {{-- Saldo --}}
     <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
         <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Saldo atual</p>
-        <p class="text-3xl font-bold text-gray-800">R$ 0,00</p>
+        <p class="text-3xl font-bold {{ $balance >= 0 ? 'text-gray-800' : 'text-red-500' }}">
+            R$ {{ number_format($balance, 2, ',', '.') }}
+        </p>
     </div>
 
     {{-- Receitas --}}
     <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
         <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Receitas no mês</p>
-        <p class="text-3xl font-bold text-green-600">R$ 0,00</p>
+        <p class="text-3xl font-bold text-green-600">R$ {{ number_format($incomeThisMonth, 2, ',', '.') }}</p>
     </div>
 
     {{-- Despesas --}}
     <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
         <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Despesas no mês</p>
-        <p class="text-3xl font-bold text-red-500">R$ 0,00</p>
+        <p class="text-3xl font-bold text-red-500">R$ {{ number_format($expenseThisMonth, 2, ',', '.') }}</p>
     </div>
 </div>
 

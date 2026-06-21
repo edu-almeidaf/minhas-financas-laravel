@@ -72,9 +72,9 @@
             {{-- Valor --}}
             <div>
                 <label for="amount" class="block text-sm font-medium text-gray-700 mb-2">Valor (R$)</label>
-                <input type="number" id="amount" name="amount"
+                <input type="text" id="amount" name="amount"
                        value="{{ old('amount', $transaction->amount) }}"
-                       step="0.01"
+                       inputmode="decimal" autocomplete="off"
                        class="w-full px-4 py-3 rounded-lg border @error('amount') border-red-400 bg-red-50 @else border-gray-300 @enderror text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition">
                 @error('amount')
                     <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
@@ -134,6 +134,42 @@
 
 @push('scripts')
 <script>
+    (function () {
+        const amountInput = document.getElementById('amount');
+
+        function formatCurrency(raw) {
+            const digits = String(raw).replace(/\D/g, '');
+            if (!digits) return '';
+            const padded  = digits.padStart(3, '0');
+            const intPart = parseInt(padded.slice(0, -2), 10)
+                .toString()
+                .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return intPart + ',' + padded.slice(-2);
+        }
+
+        function toNumeric(display) {
+            return display.replace(/\./g, '').replace(',', '.');
+        }
+
+        amountInput.addEventListener('input', function () {
+            const pos = this.selectionStart;
+            const before = this.value.length;
+            this.value = formatCurrency(this.value);
+            const diff = this.value.length - before;
+            this.setSelectionRange(pos + diff, pos + diff);
+        });
+
+        amountInput.closest('form').addEventListener('submit', function () {
+            amountInput.value = toNumeric(amountInput.value);
+        });
+
+        if (amountInput.value) {
+            amountInput.value = formatCurrency(
+                String(parseFloat(amountInput.value) * 100 | 0)
+            );
+        }
+    })();
+
     (function () {
         const typeSelect     = document.getElementById('type');
         const categorySelect = document.getElementById('category_id');
